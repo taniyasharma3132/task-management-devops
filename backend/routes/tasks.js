@@ -1,10 +1,16 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const Task = require('../models/Task');
 
 // GET all tasks
 router.get('/', async (req, res) => {
     try {
+        // If DB is not connected, return an empty array so frontend doesn't fail
+        if (mongoose.connection.readyState !== 1) {
+            console.warn('MongoDB not connected — returning empty tasks array');
+            return res.json([]);
+        }
         const tasks = await Task.find().sort({ createdAt: -1 });
         res.json(tasks);
     } catch (error) {
